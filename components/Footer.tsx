@@ -2,14 +2,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { Anchor, Box, Container, Group, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { IconBrandFacebook, IconBrandInstagram, IconBrandLinkedin, IconBrandYoutube } from "@tabler/icons-react";
-import { SITE_NAME, PHONE, PHONE_LINK, ADDRESS, s3Image } from "@/lib/site";
+import { SITE_NAME, PHONE, PHONE_LINK, ADDRESS, s3Image, GOOGLE_BUSINESS_PROFILE_URL } from "@/lib/site";
 
 const footerLinks = [
+  { href: "/contact-us", label: "Free Painting Estimate" },
+  { href: "/services/interior-services/painting", label: "Interior Painting" },
+  { href: "/services/exterior-services/painting", label: "Exterior Painting" },
   { href: "/service-areas", label: "Service Areas" },
-  { href: "/service-areas/park-city-ut-painting", label: "Park City" },
+  { href: "/service-areas/park-city-ut-painting", label: "House Painting in Park City" },
   { href: "/service-areas/deer-valley-ut-painting", label: "Deer Valley" },
-  { href: "/contact-us", label: "Contact Us" },
-  { href: "/reviews", label: "Leave a Review" },
+  { href: "/reviews", label: "Client Reviews" },
+  { href: GOOGLE_BUSINESS_PROFILE_URL, label: "Google Reviews", external: true },
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms of Use" },
   { href: "/site-map", label: "Sitemap" },
@@ -56,13 +59,27 @@ export function Footer() {
               Quick Links
             </Title>
             <Stack gap={4}>
-              {footerLinks.map(({ href, label }) => (
-                <Link key={href} href={href} className="no-underline hover:underline">
-                  <Text size="sm" c="dimmed" className="hover:text-dark">
+              {footerLinks.map(({ href, label, external }) =>
+                external ? (
+                  <Anchor
+                    key={href}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    size="sm"
+                    c="dimmed"
+                    className="no-underline hover:underline hover:text-dark"
+                  >
                     {label}
-                  </Text>
-                </Link>
-              ))}
+                  </Anchor>
+                ) : (
+                  <Link key={href} href={href} className="no-underline hover:underline">
+                    <Text size="sm" c="dimmed" className="hover:text-dark">
+                      {label}
+                    </Text>
+                  </Link>
+                )
+              )}
             </Stack>
           </Stack>
           <Stack gap="xs">

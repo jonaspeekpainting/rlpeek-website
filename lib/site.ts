@@ -17,6 +17,9 @@ export function s3Image(key: string): string {
 export const SITE_NAME = "RL Peek Painting";
 export const PHONE = "435-649-0158";
 export const PHONE_LINK = "tel:+1-435-649-0158";
+export const GOOGLE_BUSINESS_PROFILE_URL =
+  "https://maps.google.com/maps?cid=3210265639928281649";
+export const DEFAULT_OG_IMAGE = s3Image("images/banners/rl-peek-banner-updated.jpg");
 export const ADDRESS = {
   street: "1950 Woodbine Way #3",
   city: "Park City",

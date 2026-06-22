@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Box, Container, Group, Text, Title } from "@mantine/core";
 import type { PageMeta } from "@/lib/content";
-import { getServiceAreas, getServiceDisplayTitle } from "@/lib/content";
+import { getServiceAreas, getServiceDisplayTitle, getServiceAreaHeadingTitle } from "@/lib/content";
 import { SITE_URL, s3Image } from "@/lib/site";
 import { ServicePageImage } from "./ServicePageImage";
 
@@ -424,6 +424,7 @@ export function PageContent({
       : null;
 
   const isServiceVariant = variant === "service" && page.path.startsWith("services/");
+  const isServiceAreaVariant = page.path.startsWith("service-areas/") && page.path !== "service-areas";
   const contentSections =
     isServiceVariant && page.faq
       ? page.faq.filter(
@@ -432,7 +433,12 @@ export function PageContent({
       : [];
   const faqItems = page.faqItems ?? [];
   const featuredImage = page.images?.[0];
-  const headingTitle = isServiceVariant ? getServiceDisplayTitle(page) : page.title;
+  const headingTitle = page.displayTitle
+    ?? (isServiceVariant
+      ? getServiceDisplayTitle(page)
+      : isServiceAreaVariant
+        ? getServiceAreaHeadingTitle(page)
+        : page.title);
 
   return (
     <Box component="article" py="xl">

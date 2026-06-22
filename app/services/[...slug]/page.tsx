@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getServices, getPageByPath, getTips } from "@/lib/content";
+import { getServices, getPageByPath, getTips, getServiceDisplayTitle } from "@/lib/content";
 import { PageContent } from "@/components/PageContent";
-import { SITE_URL, PHONE_LINK, SITE_NAME, s3Image, AREAS_SERVED } from "@/lib/site";
+import { seoDescriptionForPath, seoTitleForPath } from "@/lib/seo";
+import { SITE_URL, PHONE_LINK, SITE_NAME, s3Image, AREAS_SERVED, ADDRESS } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string[] }> };
 
@@ -17,17 +18,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const path = "services/" + slug.join("/");
   const page = getServices().find((s) => s.path === path) ?? getPageByPath(path);
-  const title = page?.title ?? path;
+  const fallbackTitle = page?.title ?? path;
+  const title = seoTitleForPath(path, fallbackTitle);
+  const description = seoDescriptionForPath(path, page?.description ?? "");
   const image = page?.images?.[0];
+  const titleString = typeof title === "string" ? title : title.absolute;
   return {
     title,
-    description: page?.description,
+    description,
     alternates: { canonical: `${SITE_URL}/${path}` },
     openGraph: {
-      title,
-      description: page?.description ?? undefined,
+      title: titleString,
+      description: description || undefined,
       url: `${SITE_URL}/${path}`,
-      ...(image && { images: [{ url: image.src.startsWith("http") ? image.src : s3Image(image.src), alt: image.alt || title }] }),
+      ...(image && { images: [{ url: image.src.startsWith("http") ? image.src : s3Image(image.src), alt: image.alt || titleString }] }),
     },
   };
 }
@@ -67,15 +71,22 @@ export default async function ServicePage({ params }: Props) {
   const serviceJsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: page.title.replace(/\s*\|\s*RL Peek Painting$/i, "").trim(),
-    description: page.description || page.intro || page.body?.slice(0, 200),
+    name: getServiceDisplayTitle(page),
+    description: seoDescriptionForPath(path, page.description || page.intro || page.body?.slice(0, 200) || ""),
     provider: {
       "@type": "LocalBusiness",
+      "@id": `${SITE_URL}/#organization`,
       name: SITE_NAME,
       telephone: PHONE_LINK.replace("tel:", ""),
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: ADDRESS.city,
+        addressRegion: ADDRESS.region,
+        addressCountry: "US",
+      },
     },
     areaServed: [
-      { "@type": "State", name: "Utah" },
+      { "@type": "City", name: ADDRESS.city, addressRegion: ADDRESS.region },
       ...AREAS_SERVED.map((name) => ({ "@type": "Place" as const, name })),
     ],
     ...(page.images?.[0] && { image: page.images[0].src.startsWith("http") ? page.images[0].src : s3Image(page.images[0].src) }),
@@ -104,7 +115,7 @@ export default async function ServicePage({ params }: Props) {
         </div>
         <p className="mt-8 text-sm text-zinc-600">
           Call <a href={PHONE_LINK} className="font-medium text-sky-600">435-649-0158</a> or{" "}
-          <Link href="/contact-us" className="font-medium text-sky-600">contact us</Link> for a free estimate.
+          <Link href="/contact-us" className="font-medium text-sky-600 hover:underline">request a free painting estimate</Link>.
         </p>
       </PageContent>
     </>

@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 const FALLBACK_SRC = "/images/hero.jpg";
 
 export function ServicePageImage({
   src,
   alt,
-  className,
+  className = "object-cover",
   sizes,
 }: {
   src: string;
@@ -15,16 +16,17 @@ export function ServicePageImage({
   className?: string;
   sizes?: string;
 }) {
-  const [currentSrc, setCurrentSrc] = useState(src);
+  const [useFallback, setUseFallback] = useState(false);
+  const imageSrc = useFallback ? FALLBACK_SRC : src;
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={currentSrc}
+    <Image
+      src={imageSrc}
       alt={alt}
+      fill
       className={className}
-      sizes={sizes}
-      onError={() => setCurrentSrc(FALLBACK_SRC)}
+      sizes={sizes ?? "(max-width: 768px) 100vw, 672px"}
+      onError={() => setUseFallback(true)}
     />
   );
 }

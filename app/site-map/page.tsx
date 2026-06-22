@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   getAllPages,
-  getTips,
   getProjects,
   getServices,
   getServiceAreas,
   getServiceAreaDisplayTitle,
 } from "@/lib/content";
+import { fetchPages } from "@/lib/pagesApi";
 import { SITE_URL } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,14 +22,15 @@ function pageTitle(p: { title: string }) {
   return p.title.split("|")[0].trim();
 }
 
-export default function SiteMapPage() {
+export default async function SiteMapPage() {
   const sections = getAllPages().filter(
     (p) => p.path && p.path !== "sitemap" && p.path !== "site-map" && !p.path.includes("privacy") && !p.path.includes("terms")
   );
-  const tips = getTips();
+  const tips = await fetchPages({ type: "tip", maxCount: 200 });
   const projects = getProjects();
   const services = getServices();
   const serviceAreas = getServiceAreas();
+
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-bold text-zinc-900">Sitemap</h1>
@@ -49,8 +50,8 @@ export default function SiteMapPage() {
           </li>
         ))}
         {tips.map((p) => (
-          <li key={p.path}>
-            <Link href={`/${p.path}`} className="text-sky-600 hover:underline">
+          <li key={p.slug}>
+            <Link href={`/home-painting-tips/${p.slug}`} className="text-sky-600 hover:underline">
               {pageTitle(p)}
             </Link>
           </li>

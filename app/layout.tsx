@@ -10,7 +10,7 @@ import { Footer } from "@/components/Footer";
 import { LazyEstimateRequestModal } from "@/components/LazyEstimateRequestModal";
 import { LocalBusinessJsonLd } from "@/components/LocalBusinessJsonLd";
 import { MarketingSourceCapture } from "@/components/MarketingSourceCapture";
-import { SITE_NAME, SITE_URL, s3Image } from "@/lib/site";
+import { SITE_NAME, SITE_URL, s3Image, DEFAULT_OG_IMAGE, ADDRESS } from "@/lib/site";
 import { theme } from "@/lib/theme";
 import "./globals.css";
 
@@ -33,12 +33,23 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Professional interior and exterior painting, staining, and wood refinishing in Park City, Summit & Wasatch County since 1987. Free estimates and quality craftsmanship.",
+    "Interior painting, exterior painting, and free painting estimates in Park City, Summit & Wasatch County since 1987. Quality craftsmanship and reliable service.",
+  other: {
+    "geo.region": `US-${ADDRESS.region}`,
+    "geo.placename": ADDRESS.city,
+    "geo.position": "40.6461;-111.498",
+    ICBM: "40.6461, -111.498",
+  },
   metadataBase: new URL(SITE_URL),
   openGraph: {
     type: "website",
     locale: "en_US",
     siteName: SITE_NAME,
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: SITE_NAME }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [DEFAULT_OG_IMAGE],
   },
   robots: {
     index: true,

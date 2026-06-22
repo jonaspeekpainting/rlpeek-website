@@ -5,8 +5,7 @@ import { PageContent } from "@/components/PageContent";
 import { ServiceAreasMapDynamic } from "@/components/ServiceAreasMapDynamic";
 import { SITE_URL, SITE_NAME, AREAS_SERVED } from "@/lib/site";
 
-const SEO_TITLE =
-  "House Painting in Park City, Summit & Wasatch County, UT | RL Peek Painting";
+const SEO_TITLE = "Painting Service Areas | Summit & Wasatch County, UT | RL Peek Painting";
 const SEO_DESCRIPTION =
   "Professional interior and exterior painting in Park City, Heber City, Deer Valley, Kamas, Midway, and all of Summit County and Wasatch County, Utah. Free estimates. Call 435-649-0158.";
 
@@ -17,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const canonical = `${SITE_URL}/service-areas`;
 
   return {
-    title,
+    title: { absolute: SEO_TITLE },
     description,
     alternates: { canonical },
     openGraph: {
@@ -101,7 +100,9 @@ export default function ServiceAreasPage() {
           {areas.map((area) => (
             <li key={area.slug}>
               <Link href={`/${area.path}`} className="text-sky-600 hover:underline">
-                {getServiceAreaDisplayTitle(area)}
+                {area.slug === "park-city-ut-painting"
+                  ? "House painting in Park City"
+                  : getServiceAreaDisplayTitle(area)}
               </Link>
             </li>
           ))}

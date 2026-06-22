@@ -3,6 +3,7 @@
  */
 
 import { JOBSUITE_API_BASE, JOBSUITE_CONTRACTOR_ID } from "@/lib/site";
+import { getAllRestoredTips, getRestoredTipBySlug } from "@/lib/restoredTips";
 
 export type PageItem = {
   page_id: string;
@@ -81,6 +82,15 @@ export async function fetchPages(options: {
     }
     // Ensure newest first (API usually does this; job-engine cache can be up to 10 min)
     parsed.sort((a, b) => (b.created_at > a.created_at ? 1 : b.created_at < a.created_at ? -1 : 0));
+
+    if (options.type === "tip") {
+      const apiSlugs = new Set(parsed.map((p) => p.slug));
+      for (const restored of getAllRestoredTips()) {
+        if (!apiSlugs.has(restored.slug)) parsed.push(restored);
+      }
+      parsed.sort((a, b) => (b.updated_at > a.updated_at ? 1 : b.updated_at < a.updated_at ? -1 : 0));
+    }
+
     return parsed;
   } catch {
     return [];
@@ -99,10 +109,13 @@ export async function fetchPageBySlug(slug: string, revalidate = 3600): Promise<
       ? { cache: "no-store" }
       : { next: { revalidate } };
     const res = await fetch(url, fetchOpts);
-    if (!res.ok) return null;
-    const data = (await res.json()) as unknown;
-    return parsePage(data);
+    if (res.ok) {
+      const data = (await res.json()) as unknown;
+      const page = parsePage(data);
+      if (page) return page;
+    }
   } catch {
-    return null;
+    // fall through to restored content
   }
+  return getRestoredTipBySlug(slug);
 }

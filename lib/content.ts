@@ -70,10 +70,16 @@ export function getServiceAreaBySlug(slug: string): PageMeta | undefined {
   return getServiceAreas().find((a) => a.slug === slug);
 }
 
-/** Display name for a service area: title before the pipe, with " Painting Contractor" removed. */
+/** Display name for a service area: prefers displayTitle, else title before the pipe. */
 export function getServiceAreaDisplayTitle(area: PageMeta): string {
+  if (area.displayTitle) return area.displayTitle;
   const beforePipe = area.title.split("|")[0].trim();
   return beforePipe.replace(/\s+Painting Contractor$/i, "").trim();
+}
+
+/** H1 heading for service area pages. */
+export function getServiceAreaHeadingTitle(area: PageMeta): string {
+  return area.displayTitle ?? area.title.split("|")[0].trim();
 }
 
 export function getTipBySlug(slug: string): PageMeta | undefined {

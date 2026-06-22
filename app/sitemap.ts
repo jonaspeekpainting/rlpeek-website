@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
-import { getAllPages, getServices } from "@/lib/content";
+import { getAllPages, getServiceAreas, getServices } from "@/lib/content";
 import { fetchPages } from "@/lib/pagesApi";
+import { SITEMAP_PRIORITY } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -15,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${base}/${p.path}`,
       lastModified: new Date(),
       changeFrequency: "weekly",
-      priority: 0.9,
+      priority: SITEMAP_PRIORITY[p.path] ?? 0.9,
     });
   }
 
@@ -49,7 +50,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${base}/${p.path}`,
       lastModified: new Date(),
       changeFrequency: "weekly",
-      priority: 0.8,
+      priority: SITEMAP_PRIORITY[p.path] ?? 0.8,
+    });
+  }
+
+  for (const area of getServiceAreas()) {
+    const isParkCity = area.slug === "park-city-ut-painting";
+    entries.push({
+      url: `${base}/${area.path}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: isParkCity ? 0.95 : 0.85,
     });
   }
 

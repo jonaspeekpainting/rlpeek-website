@@ -15,31 +15,37 @@ const nextConfig: NextConfig = {
     };
 
     // Stale/off-topic blog articles removed from the content library.
-    // Redirecting to the tips index prevents 404s for any existing links or bookmarks.
     const staleArticleRedirects = [
       "paint-color-trends-for-2018",
       "coastal-color-fading-how-salt-air-impacts-exterior-paint-and-what-you-can-do-about-it",
       "tips-for-your-little-interior-painting-artist",
       "color-analysis-what-works-best-for-selling-your-home",
-      "all-about-park-city-house-painting-tips-and-facts",
       "how-to-prepare-for-your-professional-interior-painting",
       "3-signs-its-time-to-update-your-exterior-paint-this-spring",
       "during-remodeling-when-do-you-paint-and-other-important-question",
       "not-all-painting-contractors-are-the-same-watching-for-red-flags",
       "how-to-choose-the-colors-for-your-interior-painting-project",
-      "choosing-paint-types-for-your-park-city-home",
       "why-you-should-use-a-professional-painting-company",
       "5-tips-for-the-perfect-interior-paint-job",
-      "helpful-tips-for-park-city-interior-painting",
-      "prepping-for-paint-in-park-city",
-      "interior-painting-ideas-for-park-city-homes",
     ].map((slug) => ({
       source: `/home-painting-tips/${slug}`,
       destination: "/home-painting-tips",
       permanent: true,
     }));
 
-    return [wwwRedirect, ...staleArticleRedirects];
+    const localServiceRedirects = [
+      { source: "/painting-estimate", destination: "/contact-us", permanent: true },
+      { source: "/interior-painting", destination: "/services/interior-services/painting", permanent: true },
+      { source: "/exterior-painting", destination: "/services/exterior-services/painting", permanent: true },
+    ];
+
+    const parkCityAreaRedirect = {
+      source: "/house-painting-in-park-city-ut",
+      destination: "/service-areas/park-city-ut-painting",
+      permanent: true,
+    };
+
+    return [wwwRedirect, parkCityAreaRedirect, ...localServiceRedirects, ...staleArticleRedirects];
   },
   async headers() {
     return [

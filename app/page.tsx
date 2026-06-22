@@ -28,6 +28,21 @@ const services = [
 
 const faq = [
   {
+    question: "How do I get a free painting estimate?",
+    answer:
+      "Request a painting estimate by calling 435-649-0158 or submitting our contact form. We'll schedule an in-home visit in Park City or the surrounding area, walk your project with you, and provide a written quote before we leave — usually the same day. Estimates are always free and no-obligation.",
+  },
+  {
+    question: "Do you offer interior painting?",
+    answer:
+      "Yes. We provide professional interior painting for Park City homes — walls, ceilings, trim, doors, and accent features. Interior projects can be scheduled year-round. Call 435-649-0158 or request a free painting estimate to get started.",
+  },
+  {
+    question: "Do you offer exterior painting?",
+    answer:
+      "Yes. We provide exterior painting designed for Park City's mountain climate — UV-resistant coatings, thorough prep, and scheduling from mid-April through early fall. Exterior painting protects your home from moisture, sun, and freeze-thaw damage. Contact us for a free estimate.",
+  },
+  {
     question: "What happens when I request an estimate?",
     answer:
       "After you reach out, we'll contact you to schedule an in-home visit. Plan for about an hour: we'll discuss your goals and vision, walk the property together to evaluate what needs attention now (and what can wait), then prepare and review your estimate with you before we leave so you have everything in hand.",
@@ -115,12 +130,14 @@ export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const canonicalUrl = `${SITE_URL}/`;
+  const title = "Interior & Exterior Painting in Park City, UT | Free Estimates";
+  const description =
+    "Interior painting, exterior painting, and free painting estimates in Park City, Summit & Wasatch County. Trusted local painters since 1987.";
   return {
-    title: "Park City Painting Contractor | Interior & Exterior House Painters",
-    description:
-      "Interior & exterior painting, staining, and more in Summit & Wasatch Counties. Free estimates - request yours today.",
+    title: { absolute: title },
+    description,
     alternates: { canonical: canonicalUrl },
-    openGraph: { url: canonicalUrl },
+    openGraph: { url: canonicalUrl, title, description },
   };
 }
 
@@ -162,7 +179,7 @@ export default async function HomePage() {
                 size="xl"
                 className="w-fit font-semibold uppercase tracking-wide"
               >
-                Request an Estimate
+                Get a Free Painting Estimate
               </Button>
             </Link>
           </Container>
@@ -177,7 +194,13 @@ export default async function HomePage() {
           </Title>
           <Stack gap="md" mt="lg">
             <Text size="lg" c="dark" lh={1.7}>
-              At {SITE_NAME}, we&apos;re your trusted <strong>Park City house painters</strong> and <strong>painting contractor Park City UT</strong> residents rely on. Since <strong>1987</strong>, we&apos;ve provided professional interior and exterior painting, staining, and <strong>cabinet refinishing Park City</strong> homeowners count on—with exceptional craftsmanship and dependable customer service. Whether you need <strong>exterior painting Park City</strong> to protect your home or interior refresh and woodwork updates, our team is committed to a clean process and a flawless finish.
+              At {SITE_NAME}, we&apos;re your trusted local painters serving Park City, Summit County, and Wasatch County since <strong>1987</strong>. We provide professional{" "}
+              <Link href="/services/interior-services/painting" className="text-brand.6 font-semibold hover:underline">interior painting</Link>
+              ,{" "}
+              <Link href="/services/exterior-services/painting" className="text-brand.6 font-semibold hover:underline">exterior painting</Link>
+              , staining, and cabinet refinishing—with exceptional craftsmanship and dependable service. Need pricing?{" "}
+              <Link href="/contact-us" className="text-brand.6 font-semibold hover:underline">Request a free painting estimate</Link>{" "}
+              and we&apos;ll walk your project in person.
             </Text>
             <Text size="lg" c="dark" lh={1.7}>
               We use high-quality paints, stains, and materials paired with detailed surface preparation and careful
@@ -231,7 +254,27 @@ export default async function HomePage() {
             ))}
           </SimpleGrid>
           <Text size="sm" c="dimmed" mt="md">
-            Serving <Link href="/service-areas" className="text-brand.6 hover:underline">Park City, Deer Valley, Heber City, Midway, Kamas</Link>, and all of Summit & Wasatch County.
+            Serving{" "}
+            <Link href="/service-areas/park-city-ut-painting" className="text-brand.6 hover:underline">
+              house painting in Park City
+            </Link>
+            ,{" "}
+            <Link href="/service-areas/deer-valley-ut-painting" className="text-brand.6 hover:underline">
+              Deer Valley
+            </Link>
+            ,{" "}
+            <Link href="/service-areas/heber-ut-painting" className="text-brand.6 hover:underline">
+              Heber City
+            </Link>
+            ,{" "}
+            <Link href="/service-areas/midway-ut-painting" className="text-brand.6 hover:underline">
+              Midway
+            </Link>
+            ,{" "}
+            <Link href="/service-areas/kamas-ut-painting" className="text-brand.6 hover:underline">
+              Kamas
+            </Link>
+            , and all of Summit & Wasatch County.
           </Text>
           <Stack gap="sm" mt="xl" align="center">
             <Link href="/services" style={{ width: "100%", maxWidth: 500, display: "flex", justifyContent: "center" }}>

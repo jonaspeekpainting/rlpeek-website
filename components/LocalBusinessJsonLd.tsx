@@ -9,8 +9,7 @@ export async function LocalBusinessJsonLd() {
       ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount
       : null;
 
-  const schema: Record<string, unknown> = {
-    "@context": "https://schema.org",
+  const organization: Record<string, unknown> = {
     "@type": "HomeAndConstructionBusiness",
     "@id": `${SITE_URL}/#organization`,
     name: SITE_NAME,
@@ -64,7 +63,6 @@ export async function LocalBusinessJsonLd() {
       "http://www.dexknows.com/park-city-ut/bp/r-l-peek-painting-7818708",
       "https://www.elocal.com/profile/23847374",
       "http://ezlocal.com/ut/park-city/painter/095242679",
-      "https://www.cylex.us.com/company/rl-peek-painting-501527.html",
       "https://maps.google.com/maps?cid=3210265639928281649",
       "https://www.youtube.com/channel/UCTZLv2ZyYEihJa9nmFNBbNw"
     ],
@@ -79,19 +77,36 @@ export async function LocalBusinessJsonLd() {
   };
 
   if (reviewCount > 0 && ratingValue !== null) {
-    schema.aggregateRating = {
+    organization.aggregateRating = {
       "@type": "AggregateRating",
       ratingValue: Math.round(ratingValue * 10) / 10,
       reviewCount,
       bestRating: 5,
     };
-    schema.review = reviews.slice(0, 10).map((r) => ({
+    organization.review = reviews.slice(0, 10).map((r) => ({
       "@type": "Review" as const,
       author: { "@type": "Person" as const, name: r.authorDisplayName },
       reviewRating: { "@type": "Rating" as const, ratingValue: r.rating, bestRating: 5 },
       reviewBody: r.text,
     }));
   }
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: SITE_NAME,
+        description:
+          "Professional house painting in Park City, UT and Summit & Wasatch County since 1987.",
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        inLanguage: "en-US",
+      },
+      organization,
+    ],
+  };
 
   return (
     <script

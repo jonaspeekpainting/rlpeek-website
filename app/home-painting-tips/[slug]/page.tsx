@@ -98,7 +98,7 @@ export default async function TipPage({ params }: Props) {
             <li><Link href="/services/interior-services/drywall-repair" className="text-sky-600 hover:underline">Drywall repair</Link></li>
             <li><Link href="/services/interior-services/painting" className="text-sky-600 hover:underline">Interior painting</Link></li>
             <li><Link href="/services/exterior-services/painting" className="text-sky-600 hover:underline">Exterior painting</Link></li>
-            <li><Link href="/service-areas/park-city-ut-painting" className="text-sky-600 hover:underline">Painting in Park City</Link></li>
+            <li><Link href="/service-areas/park-city-ut-painting" className="text-sky-600 hover:underline">House painting in Park City</Link></li>
           </ul>
         </div>
         <p className="text-sm text-zinc-600">
