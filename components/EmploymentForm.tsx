@@ -6,13 +6,16 @@ import {
   Button,
   Grid,
   GridCol,
+  Group,
   Radio,
+  SegmentedControl,
   Stack,
   Textarea,
   TextInput,
+  Title,
 } from "@mantine/core";
 import { IconCircleCheck } from "@tabler/icons-react";
-import { JOBSUITE_API_BASE, JOBSUITE_CONTRACTOR_ID } from "@/lib/site";
+import { EMPLOYMENT_COPY, languageLabel, type EmploymentLang } from "@/lib/employmentCopy";
 
 type YesNo = "Yes" | "No";
 
@@ -30,9 +33,11 @@ const INITIAL = {
 };
 
 export function EmploymentForm() {
+  const [lang, setLang] = useState<EmploymentLang>("en");
   const [values, setValues] = useState(INITIAL);
   const [loading, setLoading] = useState(false);
   const [alert, setAlert] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const copy = EMPLOYMENT_COPY[lang];
 
   const set =
     (key: keyof typeof INITIAL) =>
@@ -41,7 +46,7 @@ export function EmploymentForm() {
     };
 
   const setRadio = (key: "authorizedToWork" | "hasTransportation" | "hasReferences") => (value: string) => {
-    setValues((prev) => ({ ...prev, [key]: value }));
+    setValues((prev) => ({ ...prev, [key]: value as YesNo }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -49,13 +54,13 @@ export function EmploymentForm() {
     setAlert(null);
 
     const required = [
-      { value: values.firstName.trim(), message: "Please enter your first name." },
-      { value: values.lastName.trim(), message: "Please enter your last name." },
-      { value: values.email.trim(), message: "Please enter your email." },
-      { value: values.phone.trim(), message: "Please enter your phone number." },
-      { value: values.authorizedToWork, message: "Please answer whether you are authorized to work in the United States." },
-      { value: values.hasTransportation, message: "Please answer whether you have transportation." },
-      { value: values.hasReferences, message: "Please answer whether you have references we can contact." },
+      { value: values.firstName.trim(), message: copy.missingFirst },
+      { value: values.lastName.trim(), message: copy.missingLast },
+      { value: values.email.trim(), message: copy.missingEmail },
+      { value: values.phone.trim(), message: copy.missingPhone },
+      { value: values.authorizedToWork, message: copy.missingAuth },
+      { value: values.hasTransportation, message: copy.missingTransport },
+      { value: values.hasReferences, message: copy.missingRefs },
     ];
     const missing = required.find((r) => !r.value);
     if (missing) {
@@ -66,20 +71,20 @@ export function EmploymentForm() {
     setLoading(true);
     try {
       const payload = {
-        contractor_id: JOBSUITE_CONTRACTOR_ID,
-        first_name: values.firstName.trim(),
-        last_name: values.lastName.trim(),
+        firstName: values.firstName.trim(),
+        lastName: values.lastName.trim(),
         email: values.email.trim(),
-        phone_number: values.phone.trim(),
-        authorized_to_work: values.authorizedToWork as YesNo,
-        has_transportation: values.hasTransportation as YesNo,
-        has_references: values.hasReferences as YesNo,
-        references: values.references.trim() || undefined,
-        comments: values.comments.trim() || undefined,
-        website: values.website || undefined,
+        phone: values.phone.trim(),
+        authorizedToWork: values.authorizedToWork as YesNo,
+        hasTransportation: values.hasTransportation as YesNo,
+        hasReferences: values.hasReferences as YesNo,
+        references: values.references.trim(),
+        comments: values.comments.trim(),
+        language: languageLabel(lang),
+        website: values.website,
       };
 
-      const response = await fetch(`${JOBSUITE_API_BASE}/api/v1/public/employment`, {
+      const response = await fetch("/api/employment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -88,17 +93,16 @@ export function EmploymentForm() {
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         const detail =
-          typeof errorData.detail === "string" ? errorData.detail : "Failed to submit form.";
+          typeof errorData.error === "string" ? errorData.error : copy.errorGeneric;
         throw new Error(detail);
       }
 
       setValues(INITIAL);
-      setAlert({ type: "success", message: "Form submitted successfully! We'll be in touch." });
+      setAlert({ type: "success", message: copy.success });
     } catch (err) {
       setAlert({
         type: "error",
-        message:
-          err instanceof Error ? err.message : "There was an error submitting the form. Please try again.",
+        message: err instanceof Error ? err.message : copy.errorGeneric,
       });
     } finally {
       setLoading(false);
@@ -106,7 +110,23 @@ export function EmploymentForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} lang={lang}>
+      <Group justify="space-between" align="flex-start" mb="lg" gap="md" wrap="wrap">
+        <Title order={2} size="h3" c="brand.8" m={0} style={{ flex: "1 1 220px" }}>
+          {copy.heading}
+        </Title>
+        <SegmentedControl
+          aria-label="Language / Idioma"
+          color="brand"
+          value={lang}
+          onChange={(value) => setLang(value as EmploymentLang)}
+          data={[
+            { label: "English", value: "en" },
+            { label: "Español", value: "es" },
+          ]}
+        />
+      </Group>
+
       {/* Honeypot */}
       <div
         style={{
@@ -126,7 +146,7 @@ export function EmploymentForm() {
           autoComplete="off"
           tabIndex={-1}
           value={values.website}
-          onChange={(e) => set("website")(e)}
+          onChange={set("website")}
         />
       </div>
 
@@ -137,7 +157,7 @@ export function EmploymentForm() {
           mb="md"
           onClose={() => setAlert(null)}
           withCloseButton
-          title={alert.type === "success" ? "Success" : undefined}
+          title={alert.type === "success" ? copy.successTitle : undefined}
           icon={alert.type === "success" ? <IconCircleCheck size={22} /> : undefined}
           styles={
             alert.type === "success"
@@ -153,28 +173,28 @@ export function EmploymentForm() {
         <Grid>
           <GridCol span={{ base: 12, md: 6 }}>
             <TextInput
-              label="First name"
+              label={copy.firstName}
               required
               autoComplete="given-name"
               value={values.firstName}
               onChange={set("firstName")}
-              placeholder="First name"
+              placeholder={copy.firstName}
             />
           </GridCol>
           <GridCol span={{ base: 12, md: 6 }}>
             <TextInput
-              label="Last name"
+              label={copy.lastName}
               required
               autoComplete="family-name"
               value={values.lastName}
               onChange={set("lastName")}
-              placeholder="Last name"
+              placeholder={copy.lastName}
             />
           </GridCol>
         </Grid>
 
         <TextInput
-          label="Email"
+          label={copy.email}
           type="email"
           required
           autoComplete="email"
@@ -184,7 +204,7 @@ export function EmploymentForm() {
         />
 
         <TextInput
-          label="Phone number"
+          label={copy.phone}
           type="tel"
           required
           autoComplete="tel"
@@ -194,77 +214,77 @@ export function EmploymentForm() {
         />
 
         <Radio.Group
-          label="Are you authorized to work in the United States?"
-          description=""
+          label={copy.authorized}
           required
           value={values.authorizedToWork}
           onChange={setRadio("authorizedToWork")}
         >
           <Stack gap="xs" mt="xs">
-            <Radio value="Yes" label="Yes" />
-            <Radio value="No" label="No" />
+            <Radio value="Yes" label={copy.yes} />
+            <Radio value="No" label={copy.no} />
           </Stack>
         </Radio.Group>
 
         <Radio.Group
-          label="Do you have transportation?"
+          label={copy.transportation}
           required
           value={values.hasTransportation}
           onChange={setRadio("hasTransportation")}
         >
           <Stack gap="xs" mt="xs">
-            <Radio value="Yes" label="Yes" />
-            <Radio value="No" label="No" />
+            <Radio value="Yes" label={copy.yes} />
+            <Radio value="No" label={copy.no} />
           </Stack>
         </Radio.Group>
 
         <Radio.Group
-          label="Do you have any references that we can contact from past jobs?"
+          label={copy.hasReferences}
           required
           value={values.hasReferences}
           onChange={setRadio("hasReferences")}
         >
           <Stack gap="xs" mt="xs">
-            <Radio value="Yes" label="Yes" />
-            <Radio value="No" label="No" />
+            <Radio value="Yes" label={copy.yes} />
+            <Radio value="No" label={copy.no} />
           </Stack>
         </Radio.Group>
 
         <Textarea
-          label="My References"
+          label={copy.references}
           minRows={3}
           value={values.references}
           onChange={set("references")}
-          placeholder="Names and contact info for references (optional)"
+          placeholder={copy.referencesPlaceholder}
         />
 
         <Textarea
-          label="Any Comments?"
+          label={copy.comments}
           minRows={4}
           value={values.comments}
           onChange={set("comments")}
-          placeholder="Additional comments (optional)"
+          placeholder={copy.commentsPlaceholder}
         />
+
         {alert && (
-            <Alert
+          <Alert
             color={alert.type === "success" ? "green" : "red"}
             variant="light"
             mb="md"
             onClose={() => setAlert(null)}
             withCloseButton
-            title={alert.type === "success" ? "Success" : undefined}
+            title={alert.type === "success" ? copy.successTitle : undefined}
             icon={alert.type === "success" ? <IconCircleCheck size={22} /> : undefined}
             styles={
-                alert.type === "success"
+              alert.type === "success"
                 ? { root: { fontSize: "var(--mantine-font-size-md)" } }
                 : undefined
             }
-            >
+          >
             {alert.message}
-            </Alert>
+          </Alert>
         )}
         <Button type="submit" fullWidth size="md" loading={loading}>
-          SUBMIT FORM
+          {copy.submit}
         </Button>
       </Stack>
     </form>
