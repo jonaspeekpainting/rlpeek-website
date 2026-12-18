@@ -1,0 +1,20 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci --cache .npm --prefer-offline
+    build:
+      commands:
+        # Amplify console vars exist in the build container, not SSR compute.
+        # Next.js reads .env.production at runtime for server-only secrets.
+        - env | grep -e '^EMPLOYMENT_APPS_SCRIPT_URL=' -e '^EMPLOYMENT_WEBHOOK_SECRET=' -e '^ADMIN_PAGES_SECRET=' -e '^GOOGLE_PLACES_API_KEY=' >> .env.production
+        - npm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - .next/cache/**/*
+      - .npm/**/*
